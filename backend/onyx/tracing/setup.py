@@ -49,6 +49,14 @@ def setup_tracing() -> list[str]:
     else:
         logger.info("Langfuse credentials not provided, skipping Langfuse setup")
 
+    # Fork: Onyx usage meter (always on; persists every generation span to
+    # the llm_usage_event table that powers the admin dashboard).
+    try:
+        _setup_onyx_usage_meter()
+        initialized_providers.append("onyx_usage_meter")
+    except Exception as e:
+        logger.error("Failed to initialize Onyx usage meter: %s", e)
+
     _initialized = True
 
     if initialized_providers:
@@ -98,3 +106,15 @@ def _setup_langfuse() -> None:
     )
 
     add_trace_processor(LangfuseTracingProcessor(client=client))
+
+
+def _setup_onyx_usage_meter() -> None:
+    """Initialize the fork-owned LLM usage meter.
+
+    Persists every ``GenerationSpanData`` to ``llm_usage_event`` for the
+    admin dashboard. Always-on; no env-var gate.
+    """
+    from onyx.tracing.framework import add_trace_processor
+    from onyx.tracing.usage_meter_processor import OnyxUsageMeterProcessor
+
+    add_trace_processor(OnyxUsageMeterProcessor())

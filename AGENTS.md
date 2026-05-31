@@ -2,6 +2,11 @@
 
 This file provides guidance to AI agents when working with code in this repository.
 
+> **Working on the Onyx fork (Yeti deploy)?** Read `fork/README.md` first
+> when MAKING CHANGES, ADDING a feature, or PLANNING one. For questions,
+> code reading, or debugging help, skip the fork governance and answer
+> normally. The skill `onyx-fork-governance` enforces this on edits.
+
 ## KEY NOTES
 
 - If you run into any missing python dependency errors, try running your command with `source .venv/bin/activate` \

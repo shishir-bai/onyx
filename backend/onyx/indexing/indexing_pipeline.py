@@ -88,6 +88,7 @@ from onyx.prompts.contextual_retrieval import CONTEXTUAL_RAG_PROMPT1
 from onyx.prompts.contextual_retrieval import CONTEXTUAL_RAG_PROMPT2
 from onyx.prompts.contextual_retrieval import DOCUMENT_SUMMARY_PROMPT
 from onyx.tracing.flows import LLMFlow
+from onyx.tracing.framework.create import ensure_trace
 from onyx.tracing.llm_utils import llm_generation_span
 from onyx.tracing.llm_utils import record_llm_response
 from onyx.utils.batching import batch_generator
@@ -1516,15 +1517,23 @@ def run_indexing_pipeline(
         # after every doc, update status in case there are a bunch of really long docs
     )
 
-    return index_doc_batch_with_handler(
-        chunker=chunker,
-        embedder=embedder,
-        document_indices=document_indices,
-        document_batch=document_batch,
-        request_id=request_id,
-        tenant_id=tenant_id,
-        adapter=adapter,
-        enable_contextual_rag=enable_contextual_rag,
-        llm=llm,
-        ignore_time_skip=ignore_time_skip,
-    )
+    # Fork: establish a trace so background-worker LLM calls (contextual RAG,
+    # image summarization, embed_passage) produce real (non-NoOp) generation
+    # spans that OnyxUsageMeterProcessor can persist to llm_usage_event.
+    # Without an active trace, generation_span() returns a NoOpSpan whose
+    # start/finish are no-ops and the usage event is never recorded.
+    # ensure_trace reuses an already-active trace (e.g. the chat path), so
+    # this never double-wraps or duplicates spans.
+    with ensure_trace("indexing_pipeline", metadata={"tenant_id": tenant_id}):
+        return index_doc_batch_with_handler(
+            chunker=chunker,
+            embedder=embedder,
+            document_indices=document_indices,
+            document_batch=document_batch,
+            request_id=request_id,
+            tenant_id=tenant_id,
+            adapter=adapter,
+            enable_contextual_rag=enable_contextual_rag,
+            llm=llm,
+            ignore_time_skip=ignore_time_skip,
+        )

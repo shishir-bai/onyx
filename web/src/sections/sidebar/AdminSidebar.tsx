@@ -153,6 +153,8 @@ function buildItems(
     if (settings?.settings.query_history_type !== "disabled") {
       addGated(SECTIONS.USAGE, ADMIN_ROUTES.QUERY_HISTORY, Tier.BUSINESS);
     }
+    // Fork: LLM usage dashboard (Phase 1).
+    add(SECTIONS.USAGE, ADMIN_ROUTES.LLM_USAGE);
   }
 
   // 8. Upgrade Plan (admin only, no subscription)

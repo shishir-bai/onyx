@@ -20,6 +20,7 @@ import {
   SvgMcp,
   SvgOnyxOctagon,
   SvgPaintBrush,
+  SvgPieChart,
   SvgProgressBars,
   SvgSearchMenu,
   SvgShield,
@@ -197,6 +198,13 @@ export const ADMIN_ROUTES = {
     icon: SvgActivity,
     title: "Usage Statistics",
     sidebarLabel: "Usage Statistics",
+  },
+  // Fork: LLM usage dashboard (Phase 1).
+  LLM_USAGE: {
+    path: "/admin/llm-usage",
+    icon: SvgPieChart,
+    title: "LLM Usage",
+    sidebarLabel: "LLM Usage",
   },
   QUERY_HISTORY: {
     path: "/admin/performance/query-history",

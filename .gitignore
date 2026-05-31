@@ -58,7 +58,12 @@ node_modules
 .playwright-mcp
 
 # plans
-plans/
+# Fork: anchored to repo root so it ignores ONLY the upstream top-level
+# plans/ directory, not the fork-owned fork/dev/plans/ tree (P-008).
+/plans/
+
+# Fork: build artifacts produced by prepare_deploy.ps1 (P-008).
+/deploy_packages/
 
 # Added context for LLMs
 .claude/CLAUDE.md
